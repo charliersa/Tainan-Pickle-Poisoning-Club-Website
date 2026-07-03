@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <title>台南匹克球中毒俱樂網</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Noto+Sans+TC:wght@300;400;500;600;700;900&amp;display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'Noto Sans TC',sans-serif;background:#0B1828;color:#F2F0EB;overflow-x:hidden;}
+    @keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(184,224,0,0.4);}50%{box-shadow:0 0 0 14px rgba(184,224,0,0);}}
+    @keyframes livePulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+    @keyframes paddleSwing{0%{transform:rotate(-30deg);}40%{transform:rotate(20deg) translateX(10px);}60%{transform:rotate(10deg) translateX(8px);}100%{transform:rotate(-30deg);}}
+    @keyframes ballArc{0%{transform:translate(0,0) scale(1);opacity:1;}50%{transform:translate(110px,-75px) scale(0.85);opacity:1;}100%{transform:translate(240px,0) scale(0.7);opacity:0;}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+    @keyframes courtBounce{0%,100%{top:20%;left:15%;}25%{top:70%;left:75%;}50%{top:55%;left:40%;}75%{top:25%;left:80%;}}
+    .reveal{opacity:0;transform:translateY(24px);transition:opacity 0.6s ease,transform 0.6s ease;}
+    .reveal.visible{opacity:1;transform:translateY(0);}
+    .card-hover{transition:transform 0.25s ease,box-shadow 0.25s ease;}
+    .card-hover:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,0.35);}
+    .nav-links{display:flex;gap:24px;align-items:center;}
+    .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px;}
+    .hamburger span{display:block;width:22px;height:2px;background:#F2F0EB;border-radius:2px;}
+    .mobile-menu{display:none;}
+    .inner{max-width:1100px;margin:0 auto;}
+    .sec{padding:80px 40px;}
+    .clubs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:24px;}
+    .rules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:28px;}
+    .venues-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:28px;}
+    @media(max-width:768px){
+      .nav-links{display:none;}
+      .hamburger{display:flex;}
+      .mobile-menu{display:none;position:fixed;top:60px;left:0;right:0;background:rgba(11,24,40,0.98);border-bottom:1px solid rgba(184,224,0,0.15);flex-direction:column;padding:20px 24px;gap:0;z-index:99;}
+      .mobile-menu.open{display:flex;}
+      .mobile-menu a{font-size:16px;font-weight:500;color:rgba(242,240,235,0.8);text-decoration:none;padding:14px 0;border-bottom:1px solid rgba(242,240,235,0.07);}
+      .mobile-menu a:last-child{border-bottom:none;color:#B8E000;font-weight:700;padding-top:18px;}
+      .sec{padding:56px 20px;}
+      .clubs-grid{grid-template-columns:1fr;}
+      .rules-grid{grid-template-columns:1fr;}
+      .venues-grid{grid-template-columns:1fr;}
+      .paddle-scene{display:none!important;}
+      #heroCanvas{opacity:0.3!important;}
+    }
+    @media(max-width:480px){.sec{padding:44px 16px;}}
+  </style>
+</helmet>
+
+<!-- NAV -->
+<nav style="position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(11,24,40,0.95);backdrop-filter:blur(12px);border-bottom:1px solid rgba(184,224,0,0.14);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div style="width:32px;height:32px;background:#B8E000;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;animation:pulseGlow 2.5s infinite;"><span style="font-size:16px;line-height:1;">🏓</span></div>
+    <span style="font-family:'Bebas Neue';font-size:18px;letter-spacing:1.5px;white-space:nowrap;">台南匹克球中毒俱樂網</span>
+  </div>
+  <div class="nav-links">
+    <a href="#clubs" style="font-size:13px;font-weight:500;color:rgba(242,240,235,0.7);text-decoration:none;" style-hover="color:#B8E000">球團資訊</a>
+    <a href="#scoring" style="font-size:13px;font-weight:500;color:rgba(242,240,235,0.7);text-decoration:none;" style-hover="color:#B8E000">即時計分</a>
+    <a href="#venues" style="font-size:13px;font-weight:500;color:rgba(242,240,235,0.7);text-decoration:none;" style-hover="color:#B8E000">場地資訊</a>
+    <a href="#rules" style="font-size:13px;font-weight:500;color:rgba(242,240,235,0.7);text-decoration:none;" style-hover="color:#B8E000">規則說明</a>
+    <a href="#venues" style="font-size:13px;font-weight:700;color:#0B1828;background:#B8E000;padding:8px 20px;border-radius:40px;text-decoration:none;">場地預約</a>
+  </div>
+  <button class="hamburger" id="hamburgerBtn" aria-label="選單"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#clubs" onclick="document.getElementById('mobileMenu').classList.remove('open')">球團資訊</a>
+  <a href="#scoring" onclick="document.getElementById('mobileMenu').classList.remove('open')">即時計分</a>
+  <a href="#venues" onclick="document.getElementById('mobileMenu').classList.remove('open')">場地資訊</a>
+  <a href="#rules" onclick="document.getElementById('mobileMenu').classList.remove('open')">規則說明</a>
+  <a href="#venues" onclick="document.getElementById('mobileMenu').classList.remove('open')">場地預約 →</a>
+</div>
+
+<!-- ══ HERO ══ -->
+<section style="padding-top:60px;background:#0B1828;position:relative;overflow:hidden;display:flex;align-items:center;">
+  <canvas id="heroCanvas" style="position:absolute;inset:0;width:100%;height:100%;opacity:0.6;pointer-events:none;"></canvas>
+
+
+  <!-- Paddle + ball -->
+  <div class="paddle-scene" style="position:absolute;right:7%;top:50%;transform:translateY(-50%);width:320px;height:320px;pointer-events:none;">
+    <div style="position:absolute;left:20px;top:80px;animation:paddleSwing 1.4s ease-in-out infinite;">
+      <svg width="110" height="200" viewBox="0 0 110 200" fill="none">
+        <rect x="44" y="130" width="22" height="65" rx="10" fill="#7B5E3A"></rect>
+        <rect x="48" y="140" width="14" height="50" rx="6" fill="#9B7A52"></rect>
+        <ellipse cx="55" cy="90" rx="50" ry="58" fill="#1A3A1A"></ellipse>
+        <ellipse cx="55" cy="90" rx="50" ry="58" fill="url(#pg)" opacity="0.9"></ellipse>
+        <circle cx="42" cy="72" r="4" fill="rgba(0,0,0,0.35)"></circle><circle cx="55" cy="65" r="4" fill="rgba(0,0,0,0.35)"></circle><circle cx="68" cy="72" r="4" fill="rgba(0,0,0,0.35)"></circle>
+        <circle cx="36" cy="88" r="4" fill="rgba(0,0,0,0.35)"></circle><circle cx="50" cy="84" r="4" fill="rgba(0,0,0,0.35)"></circle><circle cx="64" cy="84" r="4" fill="rgba(0,0,0,0.35)"></circle><circle cx="74" cy="88" r="4" fill="rgba(0,0,0,0.35)"></circle>
+        <circle cx="42" cy="102" r="4" fill="rgba(0,0,0,0.35)"></circle><circle cx="55" cy="106" r="4" fill="rgba(0,0,0,0.35)"></circle><circle cx="68" cy="102" r="4" fill="rgba(0,0,0,0.35)"></circle>
+        <ellipse cx="55" cy="90" rx="50" ry="58" stroke="#B8E000" stroke-width="3" fill="none" opacity="0.7"></ellipse>
+        <defs><linearGradient id="pg" x1="0" y1="0" x2="110" y2="200" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#2A5A2A"></stop><stop offset="100%" stop-color="#0F2A0F"></stop></linearGradient></defs>
+      </svg>
+    </div>
+    <div style="position:absolute;left:80px;top:130px;animation:ballArc 1.4s ease-in-out infinite;">
+      <div style="width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#E8F870,#B8E000);box-shadow:0 4px 16px rgba(184,224,0,0.5);"></div>
+    </div>
+  </div>
+
+  <div class="inner" style="padding:80px 40px;position:relative;z-index:1;animation:fadeUp 0.9s ease both;text-align:center;">
+    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(184,224,0,0.1);border:1px solid rgba(184,224,0,0.22);border-radius:40px;padding:5px 16px;margin-bottom:28px;">
+      <div style="width:7px;height:7px;background:#B8E000;border-radius:50%;animation:pulseGlow 1.6s infinite;"></div>
+      <span style="font-size:12px;font-weight:600;color:#B8E000;letter-spacing:2px;">台南 · TAINAN</span>
+    </div>
+    <h1 style="font-family:'Bebas Neue';font-size:clamp(52px,10vw,120px);line-height:0.92;letter-spacing:3px;color:#F2F0EB;margin-bottom:6px;">匹克球</h1>
+    <h1 style="font-family:'Bebas Neue';font-size:clamp(52px,10vw,120px);line-height:0.92;letter-spacing:3px;color:#B8E000;margin-bottom:24px;">中毒俱樂網</h1>
+    <p style="font-size:clamp(14px,2.5vw,16px);color:rgba(242,240,235,0.65);max-width:440px;margin:0 auto 16px;line-height:1.9;">台南在地匹克球資訊整合平台。匯集各球團資訊、場地介紹、賽制說明，讓你輕鬆找到適合的球友和球場。</p>
+    <p style="font-size:14px;font-weight:600;color:#B8E000;letter-spacing:1px;margin-bottom:36px;">Pick. Play. Fun. – 歡迎你加入！</p>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;">
+      <a href="#clubs" style="font-size:15px;font-weight:700;color:#0B1828;background:#B8E000;padding:14px 32px;border-radius:50px;text-decoration:none;">查看球團</a>
+      <a href="#scoring" style="font-size:15px;font-weight:500;color:#F2F0EB;border:1.5px solid rgba(242,240,235,0.28);padding:14px 32px;border-radius:50px;text-decoration:none;">即時計分</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SCORING ══ -->
+<section id="scoring" class="sec" style="background:#0B1828;z-index:0;">
+  <div class="inner">
+    <div class="reveal" style="margin-bottom:40px;text-align:center;">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px;">
+        <div style="font-size:11px;font-weight:700;color:#B8E000;letter-spacing:4px;">即時計分系統</div>
+        <div style="display:flex;align-items:center;gap:6px;background:rgba(255,80,80,0.12);border:1px solid rgba(255,80,80,0.25);border-radius:20px;padding:3px 12px;">
+          <div style="width:7px;height:7px;background:#FF5050;border-radius:50%;animation:livePulse 1.2s ease-in-out infinite;"></div>
+          <span style="font-size:11px;font-weight:700;color:#FF8080;letter-spacing:1px;">LIVE</span>
+        </div>
+      </div>
+      <h2 style="font-family:'Bebas Neue';font-size:clamp(36px,6vw,52px);letter-spacing:3px;line-height:1;color:#F2F0EB;margin-bottom:12px;">即時計分</h2>
+      <p style="font-size:14px;color:rgba(242,240,235,0.5);max-width:560px;margin:0 auto 24px;line-height:1.8;">點擊下方按鈕前往即時計分系統。</p>
+      <a href="https://pickball-production.up.railway.app/" target="_blank" style="display:inline-flex;align-items:center;gap:10px;background:#B8E000;color:#0B1828;font-size:16px;font-weight:700;padding:16px 36px;border-radius:50px;text-decoration:none;letter-spacing:0.5px;font-family:'Noto Sans TC';">
+        <span style="font-size:20px;">🏓</span>
+        前往即時計分系統
+        <span style="font-size:14px;opacity:0.7;">↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CLUBS ══ -->
+<section id="clubs" class="sec" style="background:#F2F0EB;color:#0B1828;position:relative;overflow:hidden;">
+  <div style="position:absolute;left:0;right:0;bottom:0;height:3px;background:repeating-linear-gradient(90deg,#B8E000 0,#B8E000 20px,transparent 20px,transparent 32px);opacity:0.3;"></div>
+  <div class="inner">
+    <div class="reveal" style="margin-bottom:48px;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:4px;background:#B8E000;color:#0B1828;display:inline-block;padding:4px 14px;border-radius:20px;margin-bottom:16px;">匹克球台南區分布</div>
+      <h2 style="font-family:'Bebas Neue';font-size:clamp(36px,6vw,52px);letter-spacing:3px;line-height:1;color:#0B1828;">台南各球團資訊</h2>
+    </div>
+    <div class="clubs-grid">
+
+      <div class="reveal card-hover" style="background:#0B1828;border-radius:20px;overflow:hidden;color:#F2F0EB;">
+        <div style="height:4px;background:linear-gradient(90deg,#B8E000,#7CAF00);"></div>
+        <div style="padding:24px;">
+          <div style="font-size:10px;color:#B8E000;letter-spacing:2px;font-weight:700;margin-bottom:10px;">球團</div>
+          <h3 style="font-size:20px;font-weight:800;margin-bottom:6px;">🎉 PRF 玩轉基地</h3>
+          <p style="font-size:13px;color:rgba(242,240,235,0.55);margin-bottom:18px;">團主：荳子</p>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:rgba(242,240,235,0.75);margin-bottom:18px;">
+            <div style="display:flex;gap:10px;align-items:flex-start;"><span style="flex-shrink:0;">📍</span><span>南一中籃球場最角落</span></div>
+            <div style="display:flex;gap:10px;align-items:flex-start;"><span style="flex-shrink:0;">🕖</span><span>每週三晚上 7:00 – 9:30</span></div>
+            <div style="display:flex;gap:10px;align-items:flex-start;"><span style="flex-shrink:0;">💰</span><span>費用：100元</span></div>
+          </div>
+          <div style="border-top:1px solid rgba(242,240,235,0.08);padding-top:16px;">
+            <p style="font-size:12px;color:rgba(242,240,235,0.5);line-height:1.8;margin-bottom:12px;">以教學 → 提升球技 → 實戰為主要目標</p>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              <div style="display:flex;gap:8px;font-size:12px;color:rgba(242,240,235,0.65);"><span style="color:#B8E000;">✅</span><span>揪團暢打、團課學習增進球技</span></div>
+              <div style="display:flex;gap:8px;font-size:12px;color:rgba(242,240,235,0.65);"><span style="color:#B8E000;">✅</span><span>分享球技心得、裝備資訊討論</span></div>
+              <div style="display:flex;gap:8px;font-size:12px;color:rgba(242,240,235,0.65);"><span style="color:#B8E000;">✅</span><span>俱樂部限定活動、DUPR 積分賽</span></div>
+              <div style="display:flex;gap:8px;font-size:12px;color:rgba(242,240,235,0.65);"><span style="color:#B8E000;">✅</span><span>單打挑戰賽</span></div>
+            </div>
+          </div>
+          <div style="margin-top:16px;background:rgba(184,224,0,0.07);border:1px solid rgba(184,224,0,0.2);border-radius:10px;padding:10px 14px;">
+            <p style="font-size:11px;color:rgba(242,240,235,0.5);line-height:1.7;">⭕ 新入群朋友注意：暱稱請改為一般認識的名字或照片改為本人，以便會員們互相辨識。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal card-hover" style="background:#0B1828;border-radius:20px;overflow:hidden;color:#F2F0EB;">
+        <div style="height:4px;background:linear-gradient(90deg,#B8E000,#7CAF00);"></div>
+        <div style="padding:24px;">
+          <div style="font-size:10px;color:#B8E000;letter-spacing:2px;font-weight:700;margin-bottom:10px;">球團</div>
+          <h3 style="font-size:20px;font-weight:800;margin-bottom:6px;">🏓 樂拍匹克球團-JoyPaddle</h3>
+          <p style="font-size:13px;color:rgba(242,240,235,0.55);margin-bottom:18px;">團主：其誠、Jeff</p>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:rgba(242,240,235,0.75);margin-bottom:18px;">
+            <div style="display:flex;gap:10px;align-items:flex-start;"><span style="flex-shrink:0;">📍</span><span>南一中籃球場最角落</span></div>
+            <div style="display:flex;gap:10px;"><span>📅</span><span>每週日 22:00 開放報名當週打球</span></div>
+            <div style="display:flex;gap:10px;"><span>💰</span><span>暢打 100 元 / 借拍另收 50 元維護費</span></div>
+          </div>
+          <div style="border-top:1px solid rgba(242,240,235,0.08);padding-top:16px;">
+            <p style="font-size:12px;color:#B8E000;font-weight:600;margin-bottom:10px;">場地說明</p>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:rgba(242,240,235,0.65);">
+              <div>🏟 場內共兩區匹克球場，各 3 片</div>
+              <div>▸ A 區：入門後左側走到底（左見健身房地下車道）</div>
+              <div>▸ B 區：入門後右側走到底（左見南一中排球場）</div>
+              <div style="color:rgba(242,240,235,0.4);margin-top:4px;">⚠️ A區下午近5點有西曬，建議備帽、墨鏡、水壺</div>
+            </div>
+          </div>
+          <div style="margin-top:14px;background:rgba(184,224,0,0.07);border:1px solid rgba(184,224,0,0.2);border-radius:10px;padding:10px 14px;">
+            <p style="font-size:11px;color:rgba(242,240,235,0.5);line-height:1.7;">登記報名請使用與 LINE 相同的名字；取消時在接龍後打上取消週幾、取消幾位。請穿球鞋，有帶小朋友需家長陪同（每 15 分鐘輪替）。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal card-hover" style="background:#0B1828;border-radius:20px;overflow:hidden;color:#F2F0EB;">
+        <div style="height:4px;background:linear-gradient(90deg,#B8E000,#7CAF00);"></div>
+        <div style="padding:24px;">
+          <div style="font-size:10px;color:#B8E000;letter-spacing:2px;font-weight:700;margin-bottom:10px;">球團</div>
+          <h3 style="font-size:20px;font-weight:800;margin-bottom:6px;">🎯 台南一中 · 小陳匹克球歡樂團</h3>
+          <p style="font-size:13px;color:rgba(242,240,235,0.55);margin-bottom:18px;">場控：小陳</p>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:rgba(242,240,235,0.75);margin-bottom:18px;">
+            <div style="display:flex;gap:10px;align-items:flex-start;"><span style="flex-shrink:0;">📍</span><span>南一中籃球場最角落</span></div>
+            <div style="display:flex;gap:10px;align-items:flex-start;"><span style="flex-shrink:0;">🕖</span><span>週一、二、四、五 晚上 7:00 – 9:00　週六 下午 1:30 – 3:30</span></div>
+          </div>
+          <div style="border-top:1px solid rgba(242,240,235,0.08);padding-top:16px;display:flex;flex-direction:column;gap:10px;">
+            <div style="background:rgba(242,240,235,0.04);border-radius:10px;padding:12px 14px;"><div style="font-size:12px;font-weight:700;margin-bottom:4px;">A 場 — 老手暢打區</div><div style="font-size:13px;color:#B8E000;font-weight:700;">💰 100 元</div></div>
+            <div style="background:rgba(242,240,235,0.04);border-radius:10px;padding:12px 14px;"><div style="font-size:12px;font-weight:700;margin-bottom:4px;">B 場 — 新手暢打區</div><div style="font-size:13px;color:#B8E000;font-weight:700;">💰 100 元</div></div>
+            <div style="background:rgba(184,224,0,0.08);border:1px solid rgba(184,224,0,0.2);border-radius:10px;padding:12px 14px;"><div style="font-size:12px;font-weight:700;margin-bottom:4px;">C 場 — 新手教學區</div><div style="font-size:13px;color:#B8E000;font-weight:700;">💰 1,200 元 / 四堂課</div><div style="font-size:11px;color:rgba(242,240,235,0.55);margin-top:4px;">送八折暢打一個月</div></div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:11px;background:rgba(184,224,0,0.1);color:#B8E000;border:1px solid rgba(184,224,0,0.2);border-radius:20px;padding:4px 12px;">免費借拍</span>
+            <span style="font-size:11px;background:rgba(184,224,0,0.1);color:#B8E000;border:1px solid rgba(184,224,0,0.2);border-radius:20px;padding:4px 12px;">新拍優惠</span>
+            <span style="font-size:11px;background:rgba(184,224,0,0.1);color:#B8E000;border:1px solid rgba(184,224,0,0.2);border-radius:20px;padding:4px 12px;">每月會內賽</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ SCORING OLD REMOVED ══ -->
+<section id="scoring-old" style="display:none;"></section>
+<section style="display:none;">
+</section>
+
+<!-- ══ VENUES ══ -->
+<section id="venues" class="sec" style="background:#111F30;">
+  <div class="inner">
+    <div class="reveal" style="margin-bottom:40px;">
+      <div style="font-size:11px;font-weight:700;color:#B8E000;letter-spacing:4px;display:inline-block;margin-bottom:16px;">場館資訊</div>
+      <h2 style="font-family:'Bebas Neue';font-size:clamp(36px,6vw,52px);letter-spacing:3px;line-height:1;color:#F2F0EB;">室內場地</h2>
+    </div>
+    <div class="reveal" style="background:rgba(242,240,235,0.04);border:1px solid rgba(242,240,235,0.1);border-radius:24px;overflow:hidden;">
+      <div style="background:linear-gradient(135deg,#B8E000,#7CAF00);padding:28px 36px;color:#0B1828;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:3px;background:rgba(11,24,40,0.15);display:inline-block;padding:4px 12px;border-radius:20px;margin-bottom:14px;">試營運優惠 7/11 – 7/31</div>
+        <h3 style="font-size:28px;font-weight:900;margin-bottom:4px;">🏸 羽潮匹克球｜永康勁拍館</h3>
+        <p style="font-size:14px;font-weight:500;opacity:0.75;">全新室內匹克球場</p>
+      </div>
+      <div style="padding:32px 36px;">
+        <div class="venues-grid">
+          <div>
+            <p style="font-size:12px;font-weight:700;color:#B8E000;letter-spacing:2px;margin-bottom:14px;">場館資訊</p>
+            <div style="display:flex;flex-direction:column;gap:12px;font-size:14px;color:rgba(242,240,235,0.75);">
+              <div style="display:flex;gap:10px;align-items:flex-start;"><span style="flex-shrink:0;">📍</span><span>台南市永康區中正南路 378-2 號</span></div>
+              <div style="display:flex;gap:10px;"><span>📲</span><span><a href="https://badminton.yuchung.com.tw/index.php" target="_blank" style="color:#B8E000;">線上預約系統</a></span></div>
+              <div style="display:flex;gap:10px;"><span>💬</span><span><a href="https://lin.ee/Pqf11k1" target="_blank" style="color:#B8E000;">LINE 官方帳號</a></span></div>
+            </div>
+          </div>
+          <div>
+            <p style="font-size:12px;font-weight:700;color:#B8E000;letter-spacing:2px;margin-bottom:14px;">🔥 熱門時段（試營運優惠）</p>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:rgba(242,240,235,0.75);">
+              <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;"><span>平日 18:00 – 23:00</span><span style="color:#B8E000;font-weight:700;"><s style="opacity:0.4;">$300</s> $250 / 半小時</span></div>
+              <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;"><span>假日 09:00 – 23:00</span><span style="color:#B8E000;font-weight:700;"><s style="opacity:0.4;">$300</s> $250 / 半小時</span></div>
+            </div>
+            <p style="font-size:12px;font-weight:700;color:#B8E000;letter-spacing:2px;margin:16px 0 10px;">🌙 離峰時段</p>
+            <div style="display:flex;justify-content:space-between;gap:12px;font-size:13px;color:rgba(242,240,235,0.75);flex-wrap:wrap;"><span>其他時段</span><span style="color:#B8E000;font-weight:700;"><s style="opacity:0.4;">$200</s> $150 / 半小時</span></div>
+          </div>
+          <div>
+            <p style="font-size:12px;font-weight:700;color:#B8E000;letter-spacing:2px;margin-bottom:14px;">🎯 OPEN PLAY 暢打方案</p>
+            <div style="background:rgba(184,224,0,0.08);border:1px solid rgba(184,224,0,0.2);border-radius:12px;padding:16px 18px;margin-bottom:12px;">
+              <div style="font-family:'Bebas Neue';font-size:36px;color:#B8E000;line-height:1;"><s style="opacity:0.35;font-size:24px;">$150</s> $100</div>
+              <div style="font-size:13px;color:rgba(242,240,235,0.65);margin-top:4px;">週一至週五  13:00 – 16:00</div>
+              <div style="font-size:12px;color:rgba(242,240,235,0.45);margin-top:4px;">單人即可參加，長租另有優惠</div>
+            </div>
+            <div style="background:rgba(255,100,100,0.08);border:1px solid rgba(255,100,100,0.2);border-radius:10px;padding:10px 14px;">
+              <p style="font-size:11px;color:rgba(255,180,180,0.8);">⚠️ 試營運優惠至 7/31 止，之後恢復原價</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ RULES ══ -->
+<section id="rules" class="sec" style="background:#F2F0EB;color:#0B1828;">
+  <div class="inner">
+    <div class="reveal" style="margin-bottom:48px;">
+      <div style="font-size:11px;font-weight:700;background:#B8E000;color:#0B1828;display:inline-block;padding:4px 14px;border-radius:20px;letter-spacing:4px;margin-bottom:16px;">賽制說明</div>
+      <h2 style="font-family:'Bebas Neue';font-size:clamp(36px,6vw,52px);letter-spacing:3px;line-height:1;color:#0B1828;">匹克球規則</h2>
+    </div>
+    <div class="rules-grid">
+
+      <!-- 11分制 -->
+      <div class="reveal card-hover" style="background:#0B1828;border-radius:20px;overflow:hidden;color:#F2F0EB;">
+        <div style="height:4px;background:linear-gradient(90deg,#B8E000,#7CAF00);"></div>
+        <div style="padding:28px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+            <div style="font-family:'Bebas Neue';font-size:48px;color:#B8E000;line-height:1;">11</div>
+            <div><div style="font-size:18px;font-weight:700;">分發球得分制</div><div style="font-size:12px;color:rgba(242,240,235,0.5);margin-top:3px;">傳統 · Side-Out Scoring</div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="background:rgba(242,240,235,0.05);border-radius:12px;padding:14px 16px;">
+              <div style="font-size:13px;font-weight:700;color:#B8E000;margin-bottom:6px;">得分條件</div>
+              <p style="font-size:13px;color:rgba(242,240,235,0.72);line-height:1.8;">只有<strong style="color:#F2F0EB;">發球方</strong>贏得該球才能得分。接發球方贏球時改換人發球（Side-out）。先得 <strong style="color:#F2F0EB;">11 分且領先 2 分</strong>獲勝。</p>
+            </div>
+            <div style="background:rgba(242,240,235,0.05);border-radius:12px;padding:14px 16px;">
+              <div style="font-size:13px;font-weight:700;color:#B8E000;margin-bottom:6px;">雙打報分口訣</div>
+              <div style="font-family:'Bebas Neue';font-size:20px;letter-spacing:3px;margin-bottom:6px;">發球方分 – 對方分 – 發球員代號</div>
+              <p style="font-size:12px;color:rgba(242,240,235,0.5);">例：6 – 4 – 1　開局每隊只有一次發球機會，代號直接報 <strong style="color:#F2F0EB;">2</strong></p>
+            </div>
+            <div style="background:rgba(242,240,235,0.05);border-radius:12px;padding:14px 16px;">
+              <div style="font-size:13px;font-weight:700;color:#B8E000;margin-bottom:8px;">發球位置</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;color:rgba(242,240,235,0.72);">
+                <div style="background:rgba(184,224,0,0.08);border-radius:8px;padding:10px;text-align:center;"><div style="font-weight:700;color:#B8E000;">偶數分</div><div style="margin-top:3px;">右半區發球</div></div>
+                <div style="background:rgba(184,224,0,0.08);border-radius:8px;padding:10px;text-align:center;"><div style="font-weight:700;color:#B8E000;">奇數分</div><div style="margin-top:3px;">左半區發球</div></div>
+              </div>
+            </div>
+            <div style="background:rgba(242,240,235,0.05);border-radius:12px;padding:14px 16px;">
+              <div style="font-size:13px;font-weight:700;color:#B8E000;margin-bottom:8px;">必知特殊規則</div>
+              <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:rgba(242,240,235,0.72);">
+                <div><strong style="color:#F2F0EB;">雙落地規則（Two-Bounce Rule）</strong><br>發球後接方須讓球落地再回擊；回擊後發球方也須讓球落地。第三拍起才可截擊。</div>
+                <div><strong style="color:#F2F0EB;">廚房區限制（The Kitchen）</strong><br>網前 7 英尺的非截擊區，球沒落地前不能在此截擊。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 15分制 -->
+      <div class="reveal card-hover" style="background:#0B1828;border-radius:20px;overflow:hidden;color:#F2F0EB;">
+        <div style="height:4px;background:linear-gradient(90deg,#7CAF00,#4CAF00);"></div>
+        <div style="padding:28px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+            <div style="font-family:'Bebas Neue';font-size:48px;color:#B8E000;line-height:1;">15</div>
+            <div><div style="font-size:18px;font-weight:700;">分落地得分制</div><div style="font-size:12px;color:rgba(242,240,235,0.5);margin-top:3px;">Rally Scoring</div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="background:rgba(242,240,235,0.05);border-radius:12px;padding:14px 16px;">
+              <div style="font-size:13px;font-weight:700;color:#B8E000;margin-bottom:6px;">得分條件</div>
+              <p style="font-size:13px;color:rgba(242,240,235,0.72);line-height:1.8;"><strong style="color:#F2F0EB;">不論哪方發球，贏得那球就得 1 分！</strong>先得 <strong style="color:#F2F0EB;">15 分且領先 2 分</strong>獲勝。常見於 MLP 美國匹克球大聯盟。</p>
+            </div>
+            <div style="background:rgba(242,240,235,0.05);border-radius:12px;padding:14px 16px;">
+              <div style="font-size:13px;font-weight:700;color:#B8E000;margin-bottom:6px;">雙打報分口訣（超簡單！）</div>
+              <div style="font-family:'Bebas Neue';font-size:20px;letter-spacing:3px;margin-bottom:6px;">發球方分 – 接發球方分</div>
+              <p style="font-size:12px;color:rgba(242,240,235,0.5);">例：8 – 6（只需兩個數字）</p>
+            </div>
+            <div style="background:rgba(242,240,235,0.05);border-radius:12px;padding:14px 16px;">
+              <div style="font-size:13px;font-weight:700;color:#B8E000;margin-bottom:8px;">球員位置（固定不換）</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;color:rgba(242,240,235,0.72);">
+                <div style="background:rgba(184,224,0,0.08);border-radius:8px;padding:10px;text-align:center;"><div style="font-weight:700;color:#B8E000;">偶數分</div><div style="margin-top:3px;">右半區球員發球</div></div>
+                <div style="background:rgba(184,224,0,0.08);border-radius:8px;padding:10px;text-align:center;"><div style="font-weight:700;color:#B8E000;">奇數分</div><div style="margin-top:3px;">左半區球員發球</div></div>
+              </div>
+            </div>
+            <div style="background:rgba(184,224,0,0.06);border:1px solid rgba(184,224,0,0.15);border-radius:12px;padding:14px 16px;">
+              <div style="font-size:13px;font-weight:700;color:#B8E000;margin-bottom:10px;">11分制 vs 15分落地制 速比</div>
+              <div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;font-size:12px;">
+                <div style="color:rgba(242,240,235,0.4);font-weight:600;">項目</div><div style="color:rgba(242,240,235,0.4);font-weight:600;text-align:center;">11分傳統制</div><div style="color:rgba(242,240,235,0.4);font-weight:600;text-align:center;">15分落地制</div>
+                <div style="color:rgba(242,240,235,0.65);border-top:1px solid rgba(242,240,235,0.07);padding-top:6px;">得分</div><div style="color:rgba(242,240,235,0.65);border-top:1px solid rgba(242,240,235,0.07);padding-top:6px;text-align:center;">只有發球方</div><div style="color:#B8E000;font-weight:700;border-top:1px solid rgba(242,240,235,0.07);padding-top:6px;text-align:center;">贏球即得分</div>
+                <div style="color:rgba(242,240,235,0.65);border-top:1px solid rgba(242,240,235,0.07);padding-top:6px;">報分</div><div style="color:rgba(242,240,235,0.65);border-top:1px solid rgba(242,240,235,0.07);padding-top:6px;text-align:center;">三個數字</div><div style="color:#B8E000;font-weight:700;border-top:1px solid rgba(242,240,235,0.07);padding-top:6px;text-align:center;">兩個數字</div>
+                <div style="color:rgba(242,240,235,0.65);border-top:1px solid rgba(242,240,235,0.07);padding-top:6px;">位置</div><div style="color:rgba(242,240,235,0.65);border-top:1px solid rgba(242,240,235,0.07);padding-top:6px;text-align:center;">得分時交換</div><div style="color:#B8E000;font-weight:700;border-top:1px solid rgba(242,240,235,0.07);padding-top:6px;text-align:center;">固定不換</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer style="background:#060E18;padding:44px 40px;text-align:center;border-top:1px solid rgba(242,240,235,0.06);">
+  <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px;">
+    <div style="width:28px;height:28px;background:#B8E000;border-radius:50%;display:flex;align-items:center;justify-content:center;"><span style="font-size:14px;">🏓</span></div>
+    <span style="font-family:'Bebas Neue';font-size:18px;letter-spacing:2px;">台南匹克球中毒俱樂網</span>
+  </div>
+  <p style="font-size:13px;color:rgba(242,240,235,0.35);margin-bottom:6px;">Pick. Play. Fun. – 台南在地匹克球資訊整合平台</p>
+  <p style="font-size:12px;color:rgba(242,240,235,0.2);">© 2025 台南匹克球中毒俱樂網</p>
+</footer>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.initCanvas();
+    this.initHamburger();
+    this.initScrollReveal();
+    this.initScoring();
+    this.initCourtBall();
+  }
+
+  initCanvas() {
+    const canvas = document.getElementById('heroCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let balls = [];
+    const resize = () => {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    for (let i = 0; i < 12; i++) {
+      balls.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 6 + Math.random() * 14,
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: (Math.random() - 0.5) * 1.2,
+        opacity: 0.08 + Math.random() * 0.18,
+        spin: Math.random() * Math.PI * 2,
+        spinV: (Math.random() - 0.5) * 0.04,
+      });
+    }
+
+    const draw = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      balls.forEach(b => {
+        b.x += b.vx; b.y += b.vy; b.spin += b.spinV;
+        if (b.x < -b.r) b.x = canvas.width + b.r;
+        if (b.x > canvas.width + b.r) b.x = -b.r;
+        if (b.y < -b.r) b.y = canvas.height + b.r;
+        if (b.y > canvas.height + b.r) b.y = -b.r;
+        // ball body
+        const g = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.1, b.x, b.y, b.r);
+        g.addColorStop(0, `rgba(212,240,80,${b.opacity * 1.4})`);
+        g.addColorStop(1, `rgba(100,160,0,${b.opacity})`);
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = g;
+        ctx.fill();
+        // holes
+        for (let h = 0; h < 3; h++) {
+          const hx = b.x + b.r * 0.35 * Math.cos(b.spin + h * 2.09);
+          const hy = b.y + b.r * 0.35 * Math.sin(b.spin + h * 2.09);
+          ctx.beginPath();
+          ctx.arc(hx, hy, b.r * 0.18, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(0,0,0,${b.opacity * 1.8})`;
+          ctx.fill();
+        }
+      });
+      requestAnimationFrame(draw);
+    };
+    draw();
+  }
+
+  initHamburger() {
+    const btn = document.getElementById('hamburgerBtn');
+    const menu = document.getElementById('mobileMenu');
+    if (!btn || !menu) return;
+    btn.addEventListener('click', () => menu.classList.toggle('open'));
+  }
+
+  initScrollReveal() {
+    const els = document.querySelectorAll('.reveal');
+    // Show elements already in viewport immediately
+    els.forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight) el.classList.add('visible');
+    });
+    // Watch remaining elements
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+    }, { threshold: 0.05, rootMargin: '0px 200px 0px 0px' });
+    els.forEach(el => { if (!el.classList.contains('visible')) obs.observe(el); });
+  }
+
+  initScoring() {
+    const btn = document.getElementById('loadScoreBtn');
+    const input = document.getElementById('scoreUrl');
+    const iframe = document.getElementById('scoreIframe');
+    const placeholder = document.getElementById('scorePlaceholder');
+    const openLink = document.getElementById('scoreOpenLink');
+
+    const load = (url) => {
+      if (!url) return;
+      iframe.src = url;
+      iframe.style.display = 'block';
+      placeholder.style.display = 'none';
+      openLink.href = url;
+      openLink.style.display = 'inline-flex';
+      input.value = url;
+    };
+
+    if (btn) btn.addEventListener('click', () => load(input.value.trim()));
+    if (input) input.addEventListener('keydown', e => { if (e.key === 'Enter') load(input.value.trim()); });
+
+    document.querySelectorAll('.ql-btn').forEach(b => {
+      b.addEventListener('click', () => load(b.dataset.url));
+    });
+  }
+
+  initCourtBall() {
+    const ball = document.getElementById('courtBall');
+    if (!ball) return;
+    const positions = [
+      { top: '20%', left: '15%' },
+      { top: '65%', left: '78%' },
+      { top: '50%', left: '45%' },
+      { top: '25%', left: '82%' },
+      { top: '72%', left: '22%' },
+    ];
+    let i = 0;
+    setInterval(() => {
+      i = (i + 1) % positions.length;
+      ball.style.top = positions[i].top;
+      ball.style.left = positions[i].left;
+    }, 900);
+  }
+}
+
+
+</script>
+</body>
+</html>
