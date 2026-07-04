@@ -139,6 +139,7 @@ body {
 .scoring__eyebrow-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 16px; }
 .scoring__title { margin-bottom: 12px; }
 .scoring__desc { font-size: 14px; color: rgba(242,240,235,0.5); max-width: 560px; margin: 0 auto 24px; line-height: 1.8; }
+.scoring__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 
 .live-badge { display: flex; align-items: center; gap: 6px; background: rgba(255,80,80,0.12); border: 1px solid rgba(255,80,80,0.25); border-radius: 20px; padding: 3px 12px; }
 .live-dot { width: 7px; height: 7px; background: #FF5050; border-radius: 50%; animation: livePulse 1.2s ease-in-out infinite; }
